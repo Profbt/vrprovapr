@@ -21,6 +21,3 @@ Os gráficos carregam Apache ECharts 6.1.0 por CDN, com tentativa de dois proved
 ## Atualizações futuras
 
 Ao acrescentar outra escola, usar o mesmo método de pré-processamento, anonimizar a identificação pública e repetir a auditoria de privacidade e conciliação.
-
-- [ ] Confirmar que o heatmap exibe cores do vermelho ao azul, sem células brancas nos dados disponíveis.
-- [ ] Confirmar que o tooltip dos descritores permanece inteiramente dentro do painel em desktop e tablet.

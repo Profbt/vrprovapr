@@ -30,6 +30,8 @@
     });
   }
 
+  const VERSION = '1.5.0';
+
   async function start() {
     const providers = [
       'https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js',
@@ -41,8 +43,8 @@
         if (window.echarts) break;
       } catch (_error) {}
     }
-    await loadScript('js/charts.js', 5000);
-    await loadScript('js/app.js', 5000);
+    await loadScript(`js/charts.js?v=${VERSION}`, 5000);
+    await loadScript(`js/app.js?v=${VERSION}`, 5000);
   }
 
   start().catch(error => {

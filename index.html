@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071a31">
   <meta name="description" content="Observatório Prova Paraná 2026 do Colégio Estadual Vicente Rijo.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Observatório Prova Paraná 2026 | Vicente Rijo</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=1.5.0">
 </head>
 <body>
+  <noscript><div style="padding:16px;font-family:system-ui;background:#fff3cd;color:#5f4700">Este painel precisa de JavaScript habilitado para exibir os gráficos e filtros.</div></noscript>
   <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
 
   <div class="app-shell" id="appShell">
@@ -47,8 +49,11 @@
         <button class="nav-item" data-view="priorities" type="button">
           <span class="nav-icon">07</span><span>Prioridades</span>
         </button>
+        <button class="nav-item" data-view="comparison" type="button">
+          <span class="nav-icon">08</span><span>Comparação entre escolas</span>
+        </button>
         <button class="nav-item" data-view="methodology" type="button">
-          <span class="nav-icon">08</span><span>Metodologia</span>
+          <span class="nav-icon">09</span><span>Metodologia</span>
         </button>
       </nav>
 
@@ -296,6 +301,80 @@
           </article>
         </section>
 
+
+        <section class="view" id="view-comparison" data-title="Comparação entre escolas">
+          <div class="section-heading">
+            <div><span class="eyebrow">Referência contextual</span><h2>Como os resultados do Vicente Rijo se comportam diante de uma escola de referência?</h2></div>
+            <span class="badge badge-warning">Comparação descritiva, não ranking</span>
+          </div>
+
+          <article class="panel insight-strip">
+            <div class="insight-icon">i</div>
+            <div>
+              <strong>Leitura responsável</strong>
+              <p>A escola comparada está anonimizada na versão pública. As métricas são médias simples calculadas pelo mesmo método; não representam proficiência oficial nem explicam causalmente as diferenças entre as instituições.</p>
+            </div>
+          </article>
+
+          <div class="kpi-grid kpi-grid-compact" id="comparisonKpis"></div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-header"><div><span class="panel-kicker">Visão global</span><h3>Média e mediana</h3></div></div>
+              <div class="chart chart-lg" id="chartComparisonOverall"></div>
+            </article>
+            <article class="panel narrative-panel">
+              <div class="panel-header"><div><span class="panel-kicker">Leitura executiva</span><h3>Principais sinais da comparação</h3></div></div>
+              <div class="narrative-list" id="comparisonNarratives"></div>
+            </article>
+          </div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-header"><div><span class="panel-kicker">Desempenho</span><h3>Média simples por série</h3></div></div>
+              <div class="chart chart-lg" id="chartComparisonSeries"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-header"><div><span class="panel-kicker">Cobertura</span><h3>Participação por série</h3></div></div>
+              <div class="chart chart-lg" id="chartComparisonParticipation"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header"><div><span class="panel-kicker">Comparação curricular direta</span><h3>Resultados nos itens com o mesmo código</h3></div><span class="badge badge-calculated">501 itens idênticos</span></div>
+            <div class="chart chart-xl" id="chartCommonItemsSeries"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div><span class="panel-kicker">Gap por componente</span><h3>Vicente Rijo − escola de referência</h3></div>
+              <label class="control compact-control">Série<select id="comparisonSeriesSelect"></select></label>
+            </div>
+            <div class="chart chart-xl" id="chartComponentGap"></div>
+          </article>
+
+          <div class="section-heading section-heading-compact">
+            <div><span class="eyebrow">Descritores comuns</span><h2>Onde a distância é recorrente em mais de um item?</h2></div>
+          </div>
+
+          <div class="filter-panel">
+            <label class="control">Série<select id="comparisonDescriptorSeriesSelect"></select></label>
+            <label class="control">Componente<select id="comparisonDescriptorComponentSelect"></select></label>
+            <label class="control">Robustez<select id="comparisonDescriptorEvidenceSelect"><option value="2plus">2 ou 3 itens</option><option value="all">Todas</option><option value="1">1 item</option><option value="2">2 itens</option><option value="3">3 itens</option></select></label>
+            <label class="control control-grow">Buscar<input id="comparisonDescriptorSearchInput" type="search" placeholder="Código, descritor ou componente"></label>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header"><div><span class="panel-kicker">Tabela comparativa</span><h3>Descritores presentes nas duas escolas</h3></div><span class="result-count" id="comparisonDescriptorCount"></span></div>
+            <div class="table-wrap">
+              <table class="data-table descriptor-table">
+                <thead><tr><th>Série</th><th>Componente</th><th>Código</th><th>Descritor</th><th>Itens</th><th>Vicente Rijo</th><th>Referência</th><th>Gap</th><th>Consistência</th></tr></thead>
+                <tbody id="comparisonDescriptorTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
         <section class="view" id="view-methodology" data-title="Metodologia e limitações">
           <div class="section-heading">
             <div><span class="eyebrow">Transparência analítica</span><h2>O que os dados permitem afirmar — e o que não permitem</h2></div>
@@ -328,7 +407,7 @@
             <h3>Fontes utilizadas</h3>
             <p><code>Relatorio_Notas_Alunos_41033396-23-07-2026.xlsx</code></p>
             <p><code>Descritores_Escola_41033396-23-07-2026.xlsx</code></p>
-            <p class="muted">Dados preparados em 24/07/2026. Pacote público sem identificação individual.</p>
+            <p class="muted">Microdados preparados em 24/07/2026. Indicadores oficiais globais transcritos do painel Prova Paraná consultado em 23/07/2026. Pacote público sem identificação individual.</p>
           </article>
         </section>
       </div>
@@ -337,14 +416,15 @@
 
   <div class="presentation-controls" id="presentationControls" aria-label="Controles da apresentação">
     <button id="previousViewButton" type="button" aria-label="Seção anterior">←</button>
-    <span id="presentationCounter">1 / 8</span>
+    <span id="presentationCounter">1 / 9</span>
     <button id="nextViewButton" type="button" aria-label="Próxima seção">→</button>
     <button id="exitPresentationButton" type="button">Sair</button>
   </div>
 
   <div class="mobile-overlay" id="mobileOverlay"></div>
 
-  <script src="data/observatorio-publico.js"></script>
-  <script src="js/loader.js"></script>
+  <script src="data/observatorio-publico.js?v=1.5.0"></script>
+  <script src="data/comparacao-escolas.js?v=1.5.0"></script>
+  <script src="js/loader.js?v=1.5.0"></script>
 </body>
 </html>

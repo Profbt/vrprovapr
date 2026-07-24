@@ -74,3 +74,10 @@ a{color:inherit}
 @media print{body{background:#fff}.sidebar,.topbar,.presentation-controls,.filter-panel,.topbar-actions{display:none!important}.app-shell{display:block}.main{grid-column:auto}.content{padding:0}.view{display:block!important;page-break-before:always}.view:first-of-type{page-break-before:auto}.panel,.kpi-card,.hero-panel{box-shadow:none;break-inside:avoid}.chart{height:360px!important}.hero-panel{color:#000;background:#eef4f8}.hero-copy p,.hero-kicker{color:#29465f}.hero-visual{display:none}}
 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Comparação entre escolas */
+.comparison-warning{margin-bottom:18px;border-left:4px solid var(--cyan-400)}
+.comparison-subheading{margin-top:30px}
+.comparison-table td:nth-child(4){min-width:390px}
+.comparison-table .tag{white-space:nowrap}
+@media(max-width:760px){.comparison-subheading{margin-top:22px}.comparison-table td:nth-child(4){min-width:300px}}

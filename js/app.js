@@ -2,6 +2,7 @@
   'use strict';
 
   const data = window.OBSERVATORIO_DATA;
+  const comparison = window.COMPARACAO_ESCOLAS_DATA;
   const charts = window.OBSCharts;
   if (!data) {
     document.body.innerHTML = '<main style="padding:40px;font-family:system-ui"><h1>Dados não encontrados</h1><p>Verifique o arquivo data/observatorio-publico.js.</p></main>';
@@ -19,10 +20,15 @@
     descriptorEvidence: 'all',
     descriptorSearch: '',
     histogramSeries: 'all',
+    comparisonSeries: '11',
+    comparisonDescriptorSeries: '11',
+    comparisonDescriptorComponent: 'all',
+    comparisonDescriptorEvidence: '2plus',
+    comparisonDescriptorSearch: '',
     presenting: false
   };
 
-  const viewOrder = ['overview','participation','performance','classes','learning','descriptors','priorities','methodology'];
+  const viewOrder = ['overview','participation','performance','classes','learning','descriptors','priorities','comparison','methodology'];
   const titles = Object.fromEntries(viewOrder.map(v => [v, document.getElementById(`view-${v}`).dataset.title]));
   const fmtNumber = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 2});
   const fmtInt = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0});
@@ -31,6 +37,15 @@
   const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
   const share = (count, total) => total ? (count / total) * 100 : 0;
   const byOrder = (a,b) => a.serie_ordem-b.serie_ordem;
+  const safeChart = (method, ...args) => {
+    if (!charts || typeof charts[method] !== 'function') return null;
+    try {
+      return charts[method](...args);
+    } catch (error) {
+      console.error(`[Observatório] Falha ao executar o gráfico ${method}:`, error);
+      return null;
+    }
+  };
 
   function kpiCard(label, value, foot, kind='calculated') {
     return `<article class="kpi-card ${kind}"><span class="kpi-label">${esc(label)}</span><strong class="kpi-value">${esc(value)}</strong><span class="kpi-foot">${esc(foot)}</span></article>`;
@@ -56,6 +71,15 @@
     document.getElementById('descriptorSeriesSelect').innerHTML = seriesOptions(true);
     document.getElementById('descriptorSeriesSelect').value = state.descriptorSeries;
     updateDescriptorComponents();
+    if (comparison) {
+      const options = [...comparison.series].sort((a,b)=>a.serie_ordem-b.serie_ordem)
+        .map(s => `<option value="${s.serie_ordem}">${esc(s.serie)}</option>`).join('');
+      document.getElementById('comparisonSeriesSelect').innerHTML = options;
+      document.getElementById('comparisonSeriesSelect').value = state.comparisonSeries;
+      document.getElementById('comparisonDescriptorSeriesSelect').innerHTML = `<option value="all">Todas as séries</option>${options}`;
+      document.getElementById('comparisonDescriptorSeriesSelect').value = state.comparisonDescriptorSeries;
+      updateComparisonDescriptorComponents();
+    }
   }
 
   function updateDescriptorComponents() {
@@ -66,6 +90,62 @@
     select.innerHTML = `<option value="all">Todos os componentes</option>${components.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}`;
     if (!components.includes(state.descriptorComponent)) state.descriptorComponent = components.includes('MATEMÁTICA') ? 'MATEMÁTICA' : 'all';
     select.value = state.descriptorComponent;
+  }
+
+
+  function updateComparisonDescriptorComponents() {
+    if (!comparison) return;
+    const select = document.getElementById('comparisonDescriptorComponentSelect');
+    const components = [...new Set(comparison.descritores_comuns
+      .filter(d => state.comparisonDescriptorSeries === 'all' || String(d.serie_ordem) === state.comparisonDescriptorSeries)
+      .map(d => d.componente))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    select.innerHTML = `<option value="all">Todos os componentes</option>${components.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}`;
+    if (!components.includes(state.comparisonDescriptorComponent)) state.comparisonDescriptorComponent = 'all';
+    select.value = state.comparisonDescriptorComponent;
+  }
+
+  function filteredComparisonDescriptors() {
+    if (!comparison) return [];
+    const search = state.comparisonDescriptorSearch.trim().toLocaleLowerCase('pt-BR');
+    return comparison.descritores_comuns.filter(d => {
+      if (state.comparisonDescriptorSeries !== 'all' && String(d.serie_ordem) !== state.comparisonDescriptorSeries) return false;
+      if (state.comparisonDescriptorComponent !== 'all' && d.componente !== state.comparisonDescriptorComponent) return false;
+      if (state.comparisonDescriptorEvidence === '2plus' && d.itens < 2) return false;
+      if (['1','2','3'].includes(state.comparisonDescriptorEvidence) && d.itens !== Number(state.comparisonDescriptorEvidence)) return false;
+      if (search && !`${d.codigo} ${d.texto} ${d.componente} ${d.serie}`.toLocaleLowerCase('pt-BR').includes(search)) return false;
+      return true;
+    }).sort((a,b)=>a.gap-b.gap || b.itens-a.itens);
+  }
+
+  function renderComparison() {
+    if (!comparison) return;
+    const r = comparison.resumo;
+    const common = comparison.itens_comuns;
+    document.getElementById('comparisonKpis').innerHTML = [
+      kpiCard('Participantes — VR', fmtInt.format(r.vicente.participantes), `${r.turmas_vicente} turmas`, 'calculated'),
+      kpiCard('Participantes — referência', fmtInt.format(r.referencia.participantes), `${r.turmas_referencia} turmas`, 'calculated'),
+      kpiCard('Participação — VR', pct(r.vicente.participacao), `Referência: ${pct(r.referencia.participacao)}`, 'warning'),
+      kpiCard('Média simples — VR', pct(r.vicente.media), `Referência: ${pct(r.referencia.media)}`, 'warning'),
+      kpiCard('Gap da média', pp(r.gap_media), 'VR − escola de referência', 'warning'),
+      kpiCard('Itens idênticos', fmtInt.format(common.quantidade), `${common.itens_vicente_superior} com resultado superior no VR`, 'calculated')
+    ].join('');
+
+    const recurringWins = comparison.descritores_comuns.filter(d=>d.itens>=2 && d.min_gap>0).length;
+    const largestSeriesGap = [...comparison.series].sort((a,b)=>a.gap_media-b.gap_media)[0];
+    document.getElementById('comparisonNarratives').innerHTML = [
+      narrative('01','Participação mais alta na referência',`A diferença de participação é de ${pp(Math.abs(r.gap_participacao))}; a referência teve apenas ${r.referencia.ausentes} ausentes.`),
+      narrative('02','Distância em todas as séries',`${largestSeriesGap.serie} apresenta o maior gap de média simples: ${pp(largestSeriesGap.gap_media)}.`),
+      narrative('03','Comparação curricular direta',`${common.quantidade} itens possuem exatamente o mesmo código; neles, o gap médio é de ${pp(common.gap)}.`),
+      narrative('04','Pontos de apoio',`${common.itens_vicente_superior} itens tiveram resultado superior no Vicente Rijo. Há ${recurringWins} descritor(es) de 2 ou 3 itens com superioridade em todos os itens.`)
+    ].join('');
+
+    const rows = filteredComparisonDescriptors();
+    document.getElementById('comparisonDescriptorCount').textContent = `${fmtInt.format(rows.length)} descritor(es)`;
+    document.getElementById('comparisonDescriptorTableBody').innerHTML = rows.map(d => {
+      const gapType = d.gap >= 0 ? 'good' : d.gap <= -20 ? 'risk' : 'watch';
+      const gapText = `${d.gap > 0 ? '+' : ''}${pp(d.gap)}`;
+      return `<tr><td>${esc(d.serie)}</td><td>${esc(d.componente)}</td><td><strong>${esc(d.codigo||'—')}</strong></td><td>${esc(d.texto)}</td><td class="num">${d.itens}</td><td class="num">${pct(d.vicente)}</td><td class="num">${pct(d.referencia)}</td><td class="num">${tag(gapText,gapType)}</td><td>${esc(d.consistencia)}<br><span class="muted">${esc(d.evidencia)}</span></td></tr>`;
+    }).join('');
   }
 
   function renderOverview() {
@@ -197,7 +277,7 @@
     document.getElementById('descriptorResultCount').textContent=`${rows.length} resultado(s)`;
     const tableRows=rows.slice(0,120);
     document.querySelector('#descriptorTable tbody').innerHTML=tableRows.map(d=>{
-      const materials=d.links.length?d.links.map((l,i)=>`<a class="material-link" href="${esc(l)}" target="_blank" rel="noopener">Abrir${d.links.length>1?` ${i+1}`:''}</a>`).join(' '):'—';
+      const materials=d.links.length?d.links.map((l,i)=>`<a class="material-link" href="${esc(l)}" target="_blank" rel="noopener noreferrer">Abrir${d.links.length>1?` ${i+1}`:''}</a>`).join(' '):'—';
       return `<tr><td>${esc(d.serie)}</td><td>${esc(d.componente)}</td><td><strong>${esc(d.codigo||'—')}</strong></td><td>${esc(d.texto)}</td><td class="num">${d.itens}</td><td class="num">${pct(d.media_itens)}</td><td class="num">${pct(d.min_item)}–${pct(d.max_item)}</td><td>${esc(d.evidencia)}</td><td>${priorityTag(d.prioridade_analitica)}</td><td>${materials}</td></tr>`;
     }).join('');
 
@@ -206,7 +286,7 @@
     const recurring=rows.filter(d=>['Crítica recorrente','Alta recorrente'].includes(d.prioridade_analitica)).length;
     const links=new Set(rows.flatMap(d=>d.links)).size;
     document.getElementById('descriptorSummary').innerHTML=`<div class="panel-header"><div><span class="panel-kicker">Síntese do filtro</span><h3>Qualidade da evidência</h3></div></div><div class="descriptor-stat-grid"><div class="descriptor-stat"><strong>${rows.length}</strong><span>descritores</span></div><div class="descriptor-stat"><strong>${pct(avg)}</strong><span>média dos itens</span></div><div class="descriptor-stat"><strong>${limited}</strong><span>com 1 item</span></div><div class="descriptor-stat"><strong>${recurring}</strong><span>prioridades recorrentes</span></div><div class="descriptor-stat"><strong>${links}</strong><span>materiais únicos</span></div><div class="descriptor-stat"><strong>${rows.reduce((s,d)=>s+d.itens,0)}</strong><span>itens considerados</span></div></div><div class="descriptor-note"><strong>Leitura responsável:</strong> descritores com um item indicam alerta, mas não confirmam recorrência. Priorize inicialmente dificuldades repetidas em dois ou três itens.</div>`;
-    charts.descriptorPriority(rows);
+    if(state.view==='descriptors') safeChart('descriptorPriority',rows);
   }
 
   function componentAction(component) {
@@ -245,19 +325,46 @@
     renderLearningNarratives();
     renderDescriptors();
     renderPriorities();
+    renderComparison();
   }
 
   function renderChartsForView(view) {
     if(!charts)return;
     switch(view){
-      case 'overview': charts.benchmark(data); break;
-      case 'participation': charts.participationSeries(data);charts.participationClasses(data);charts.participationScatter(data);break;
-      case 'performance': charts.histogram(data,state.histogramSeries);charts.performanceSeries(data);charts.boxplotSeries(data);break;
-      case 'learning': charts.heatmap(data);charts.componentRanking(data,state.learningSeries);break;
-      case 'descriptors': charts.descriptorPriority(filteredDescriptors());break;
-      case 'priorities': charts.priorityMatrix(data);break;
+      case 'overview':
+        safeChart('benchmark',data);
+        break;
+      case 'participation':
+        safeChart('participationSeries',data);
+        safeChart('participationClasses',data);
+        safeChart('participationScatter',data);
+        break;
+      case 'performance':
+        safeChart('histogram',data,state.histogramSeries);
+        safeChart('performanceSeries',data);
+        safeChart('boxplotSeries',data);
+        break;
+      case 'learning':
+        safeChart('heatmap',data);
+        safeChart('componentRanking',data,state.learningSeries);
+        break;
+      case 'descriptors':
+        safeChart('descriptorPriority',filteredDescriptors());
+        break;
+      case 'priorities':
+        safeChart('priorityMatrix',data);
+        break;
+      case 'comparison':
+        if(comparison){
+          safeChart('comparisonOverall',comparison);
+          safeChart('comparisonSeries',comparison);
+          safeChart('comparisonParticipation',comparison);
+          safeChart('comparisonCommonItems',comparison);
+          safeChart('comparisonComponents',comparison,state.comparisonSeries);
+        }
+        break;
     }
-    setTimeout(()=>charts.resizeVisible(),80);
+    setTimeout(()=>safeChart('resizeVisible'),80);
   }
 
   function showView(view) {
@@ -285,7 +392,7 @@
     }else{
       try{if(document.fullscreenElement)await document.exitFullscreen();}catch(_e){}
     }
-    setTimeout(()=>charts&&charts.resizeVisible(),120);
+    setTimeout(()=>safeChart('resizeVisible'),120);
   }
 
   function moveView(delta){const index=viewOrder.indexOf(state.view);showView(viewOrder[(index+delta+viewOrder.length)%viewOrder.length]);}
@@ -300,17 +407,24 @@
     document.getElementById('previousViewButton').addEventListener('click',()=>moveView(-1));
     document.getElementById('nextViewButton').addEventListener('click',()=>moveView(1));
 
-    document.getElementById('histogramSeriesSelect').addEventListener('change',e=>{state.histogramSeries=e.target.value;charts.histogram(data,state.histogramSeries);});
+    document.getElementById('histogramSeriesSelect').addEventListener('change',e=>{state.histogramSeries=e.target.value;safeChart('histogram',data,state.histogramSeries);});
     document.getElementById('classesSeriesSelect').addEventListener('change',e=>{state.classesSeries=e.target.value;renderClasses();});
     document.getElementById('classesSortSelect').addEventListener('change',e=>{state.classesSort=e.target.value;renderClasses();});
-    document.getElementById('learningSeriesSelect').addEventListener('change',e=>{state.learningSeries=e.target.value;renderLearningNarratives();charts.componentRanking(data,state.learningSeries);});
+    document.getElementById('learningSeriesSelect').addEventListener('change',e=>{state.learningSeries=e.target.value;renderLearningNarratives();safeChart('componentRanking',data,state.learningSeries);});
     document.getElementById('descriptorSeriesSelect').addEventListener('change',e=>{state.descriptorSeries=e.target.value;updateDescriptorComponents();renderDescriptors();});
     document.getElementById('descriptorComponentSelect').addEventListener('change',e=>{state.descriptorComponent=e.target.value;renderDescriptors();});
     document.getElementById('descriptorPrioritySelect').addEventListener('change',e=>{state.descriptorPriority=e.target.value;renderDescriptors();});
     document.getElementById('descriptorEvidenceSelect').addEventListener('change',e=>{state.descriptorEvidence=e.target.value;renderDescriptors();});
     document.getElementById('descriptorSearchInput').addEventListener('input',e=>{state.descriptorSearch=e.target.value;renderDescriptors();});
+    if(comparison){
+      document.getElementById('comparisonSeriesSelect').addEventListener('change',e=>{state.comparisonSeries=e.target.value;safeChart('comparisonComponents',comparison,state.comparisonSeries);});
+      document.getElementById('comparisonDescriptorSeriesSelect').addEventListener('change',e=>{state.comparisonDescriptorSeries=e.target.value;updateComparisonDescriptorComponents();renderComparison();});
+      document.getElementById('comparisonDescriptorComponentSelect').addEventListener('change',e=>{state.comparisonDescriptorComponent=e.target.value;renderComparison();});
+      document.getElementById('comparisonDescriptorEvidenceSelect').addEventListener('change',e=>{state.comparisonDescriptorEvidence=e.target.value;renderComparison();});
+      document.getElementById('comparisonDescriptorSearchInput').addEventListener('input',e=>{state.comparisonDescriptorSearch=e.target.value;renderComparison();});
+    }
 
-    window.addEventListener('resize',()=>charts&&charts.resizeAll());
+    window.addEventListener('resize',()=>safeChart('resizeAll'));
     document.addEventListener('keydown',e=>{
       if(!state.presenting)return;
       if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();moveView(1);}
@@ -320,8 +434,17 @@
     document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&state.presenting)togglePresentation(true);});
   }
 
-  renderStatic();
   bindEvents();
+  try {
+    renderStatic();
+  } catch (error) {
+    console.error('[Observatório] Falha ao preparar os dados da interface:', error);
+    const warning=document.getElementById('chartWarning');
+    if(warning){
+      warning.classList.remove('is-hidden');
+      warning.textContent='Uma parte da interface encontrou um erro, mas a navegação permanece disponível. Recarregue a página após substituir todos os arquivos da versão.';
+    }
+  }
   if(!window.echarts)document.getElementById('chartWarning').classList.remove('is-hidden');
   showView('overview');
 })();
