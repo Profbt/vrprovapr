@@ -2,7 +2,6 @@
   'use strict';
 
   const data = window.OBSERVATORIO_DATA;
-  const comparison = window.COMPARACAO_ESCOLAS_DATA;
   const charts = window.OBSCharts;
   if (!data) {
     document.body.innerHTML = '<main style="padding:40px;font-family:system-ui"><h1>Dados não encontrados</h1><p>Verifique o arquivo data/observatorio-publico.js.</p></main>';
@@ -20,15 +19,10 @@
     descriptorEvidence: 'all',
     descriptorSearch: '',
     histogramSeries: 'all',
-    comparisonSeries: '11',
-    comparisonDescriptorSeries: '11',
-    comparisonDescriptorComponent: 'all',
-    comparisonDescriptorEvidence: '2plus',
-    comparisonDescriptorSearch: '',
     presenting: false
   };
 
-  const viewOrder = ['overview','participation','performance','classes','learning','descriptors','priorities','comparison','methodology'];
+  const viewOrder = ['overview','participation','performance','classes','learning','descriptors','priorities','methodology'];
   const titles = Object.fromEntries(viewOrder.map(v => [v, document.getElementById(`view-${v}`).dataset.title]));
   const fmtNumber = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 2});
   const fmtInt = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0});
@@ -62,15 +56,6 @@
     document.getElementById('descriptorSeriesSelect').innerHTML = seriesOptions(true);
     document.getElementById('descriptorSeriesSelect').value = state.descriptorSeries;
     updateDescriptorComponents();
-    if (comparison) {
-      const options = [...comparison.series].sort((a,b)=>a.serie_ordem-b.serie_ordem)
-        .map(s => `<option value="${s.serie_ordem}">${esc(s.serie)}</option>`).join('');
-      document.getElementById('comparisonSeriesSelect').innerHTML = options;
-      document.getElementById('comparisonSeriesSelect').value = state.comparisonSeries;
-      document.getElementById('comparisonDescriptorSeriesSelect').innerHTML = `<option value="all">Todas as séries</option>${options}`;
-      document.getElementById('comparisonDescriptorSeriesSelect').value = state.comparisonDescriptorSeries;
-      updateComparisonDescriptorComponents();
-    }
   }
 
   function updateDescriptorComponents() {
@@ -81,62 +66,6 @@
     select.innerHTML = `<option value="all">Todos os componentes</option>${components.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}`;
     if (!components.includes(state.descriptorComponent)) state.descriptorComponent = components.includes('MATEMÁTICA') ? 'MATEMÁTICA' : 'all';
     select.value = state.descriptorComponent;
-  }
-
-
-  function updateComparisonDescriptorComponents() {
-    if (!comparison) return;
-    const select = document.getElementById('comparisonDescriptorComponentSelect');
-    const components = [...new Set(comparison.descritores_comuns
-      .filter(d => state.comparisonDescriptorSeries === 'all' || String(d.serie_ordem) === state.comparisonDescriptorSeries)
-      .map(d => d.componente))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-    select.innerHTML = `<option value="all">Todos os componentes</option>${components.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}`;
-    if (!components.includes(state.comparisonDescriptorComponent)) state.comparisonDescriptorComponent = 'all';
-    select.value = state.comparisonDescriptorComponent;
-  }
-
-  function filteredComparisonDescriptors() {
-    if (!comparison) return [];
-    const search = state.comparisonDescriptorSearch.trim().toLocaleLowerCase('pt-BR');
-    return comparison.descritores_comuns.filter(d => {
-      if (state.comparisonDescriptorSeries !== 'all' && String(d.serie_ordem) !== state.comparisonDescriptorSeries) return false;
-      if (state.comparisonDescriptorComponent !== 'all' && d.componente !== state.comparisonDescriptorComponent) return false;
-      if (state.comparisonDescriptorEvidence === '2plus' && d.itens < 2) return false;
-      if (['1','2','3'].includes(state.comparisonDescriptorEvidence) && d.itens !== Number(state.comparisonDescriptorEvidence)) return false;
-      if (search && !`${d.codigo} ${d.texto} ${d.componente} ${d.serie}`.toLocaleLowerCase('pt-BR').includes(search)) return false;
-      return true;
-    }).sort((a,b)=>a.gap-b.gap || b.itens-a.itens);
-  }
-
-  function renderComparison() {
-    if (!comparison) return;
-    const r = comparison.resumo;
-    const common = comparison.itens_comuns;
-    document.getElementById('comparisonKpis').innerHTML = [
-      kpiCard('Participantes — VR', fmtInt.format(r.vicente.participantes), `${r.turmas_vicente} turmas`, 'calculated'),
-      kpiCard('Participantes — referência', fmtInt.format(r.referencia.participantes), `${r.turmas_referencia} turmas`, 'calculated'),
-      kpiCard('Participação — VR', pct(r.vicente.participacao), `Referência: ${pct(r.referencia.participacao)}`, 'warning'),
-      kpiCard('Média simples — VR', pct(r.vicente.media), `Referência: ${pct(r.referencia.media)}`, 'warning'),
-      kpiCard('Gap da média', pp(r.gap_media), 'VR − escola de referência', 'warning'),
-      kpiCard('Itens idênticos', fmtInt.format(common.quantidade), `${common.itens_vicente_superior} com resultado superior no VR`, 'calculated')
-    ].join('');
-
-    const recurringWins = comparison.descritores_comuns.filter(d=>d.itens>=2 && d.min_gap>0).length;
-    const largestSeriesGap = [...comparison.series].sort((a,b)=>a.gap_media-b.gap_media)[0];
-    document.getElementById('comparisonNarratives').innerHTML = [
-      narrative('01','Participação mais alta na referência',`A diferença de participação é de ${pp(Math.abs(r.gap_participacao))}; a referência teve apenas ${r.referencia.ausentes} ausentes.`),
-      narrative('02','Distância em todas as séries',`${largestSeriesGap.serie} apresenta o maior gap de média simples: ${pp(largestSeriesGap.gap_media)}.`),
-      narrative('03','Comparação curricular direta',`${common.quantidade} itens possuem exatamente o mesmo código; neles, o gap médio é de ${pp(common.gap)}.`),
-      narrative('04','Pontos de apoio',`${common.itens_vicente_superior} itens tiveram resultado superior no Vicente Rijo. Há ${recurringWins} descritor(es) de 2 ou 3 itens com superioridade em todos os itens.`)
-    ].join('');
-
-    const rows = filteredComparisonDescriptors();
-    document.getElementById('comparisonDescriptorCount').textContent = `${fmtInt.format(rows.length)} descritor(es)`;
-    document.getElementById('comparisonDescriptorTableBody').innerHTML = rows.map(d => {
-      const gapType = d.gap >= 0 ? 'good' : d.gap <= -20 ? 'risk' : 'watch';
-      const gapText = `${d.gap > 0 ? '+' : ''}${pp(d.gap)}`;
-      return `<tr><td>${esc(d.serie)}</td><td>${esc(d.componente)}</td><td><strong>${esc(d.codigo||'—')}</strong></td><td>${esc(d.texto)}</td><td class="num">${d.itens}</td><td class="num">${pct(d.vicente)}</td><td class="num">${pct(d.referencia)}</td><td class="num">${tag(gapText,gapType)}</td><td>${esc(d.consistencia)}<br><span class="muted">${esc(d.evidencia)}</span></td></tr>`;
-    }).join('');
   }
 
   function renderOverview() {
@@ -268,7 +197,7 @@
     document.getElementById('descriptorResultCount').textContent=`${rows.length} resultado(s)`;
     const tableRows=rows.slice(0,120);
     document.querySelector('#descriptorTable tbody').innerHTML=tableRows.map(d=>{
-      const materials=d.links.length?d.links.map((l,i)=>`<a class="material-link" href="${esc(l)}" target="_blank" rel="noopener noreferrer">Abrir${d.links.length>1?` ${i+1}`:''}</a>`).join(' '):'—';
+      const materials=d.links.length?d.links.map((l,i)=>`<a class="material-link" href="${esc(l)}" target="_blank" rel="noopener">Abrir${d.links.length>1?` ${i+1}`:''}</a>`).join(' '):'—';
       return `<tr><td>${esc(d.serie)}</td><td>${esc(d.componente)}</td><td><strong>${esc(d.codigo||'—')}</strong></td><td>${esc(d.texto)}</td><td class="num">${d.itens}</td><td class="num">${pct(d.media_itens)}</td><td class="num">${pct(d.min_item)}–${pct(d.max_item)}</td><td>${esc(d.evidencia)}</td><td>${priorityTag(d.prioridade_analitica)}</td><td>${materials}</td></tr>`;
     }).join('');
 
@@ -316,7 +245,6 @@
     renderLearningNarratives();
     renderDescriptors();
     renderPriorities();
-    renderComparison();
   }
 
   function renderChartsForView(view) {
@@ -328,15 +256,6 @@
       case 'learning': charts.heatmap(data);charts.componentRanking(data,state.learningSeries);break;
       case 'descriptors': charts.descriptorPriority(filteredDescriptors());break;
       case 'priorities': charts.priorityMatrix(data);break;
-      case 'comparison':
-        if(comparison){
-          charts.comparisonOverall(comparison);
-          charts.comparisonSeries(comparison);
-          charts.comparisonParticipation(comparison);
-          charts.comparisonCommonItems(comparison);
-          charts.comparisonComponents(comparison,state.comparisonSeries);
-        }
-        break;
     }
     setTimeout(()=>charts.resizeVisible(),80);
   }
@@ -390,13 +309,6 @@
     document.getElementById('descriptorPrioritySelect').addEventListener('change',e=>{state.descriptorPriority=e.target.value;renderDescriptors();});
     document.getElementById('descriptorEvidenceSelect').addEventListener('change',e=>{state.descriptorEvidence=e.target.value;renderDescriptors();});
     document.getElementById('descriptorSearchInput').addEventListener('input',e=>{state.descriptorSearch=e.target.value;renderDescriptors();});
-    if(comparison){
-      document.getElementById('comparisonSeriesSelect').addEventListener('change',e=>{state.comparisonSeries=e.target.value;charts.comparisonComponents(comparison,state.comparisonSeries);});
-      document.getElementById('comparisonDescriptorSeriesSelect').addEventListener('change',e=>{state.comparisonDescriptorSeries=e.target.value;updateComparisonDescriptorComponents();renderComparison();});
-      document.getElementById('comparisonDescriptorComponentSelect').addEventListener('change',e=>{state.comparisonDescriptorComponent=e.target.value;renderComparison();});
-      document.getElementById('comparisonDescriptorEvidenceSelect').addEventListener('change',e=>{state.comparisonDescriptorEvidence=e.target.value;renderComparison();});
-      document.getElementById('comparisonDescriptorSearchInput').addEventListener('input',e=>{state.comparisonDescriptorSearch=e.target.value;renderComparison();});
-    }
 
     window.addEventListener('resize',()=>charts&&charts.resizeAll());
     document.addEventListener('keydown',e=>{

@@ -15,10 +15,6 @@
     const numeric = Number(raw);
     return Number.isFinite(numeric) ? `${numeric.toFixed(2).replace('.', ',')}%` : '—';
   };
-  const pp = value => {
-    const numeric = Number(value);
-    return Number.isFinite(numeric) ? `${numeric > 0 ? '+' : ''}${numeric.toFixed(2).replace('.', ',')} p.p.` : '—';
-  };
   const shortComponent = value => String(value)
     .replace('CIÊNCIAS NATURAIS-EF','CIÊNCIAS')
     .replace('LINGUA ESTRANGEIRA - INGLÊS','INGLÊS')
@@ -163,51 +159,16 @@
   function heatmap(data) {
     const series=[...data.series].sort((a,b)=>a.serie_ordem-b.serie_ordem).map(s=>s.serie);
     const components=[...new Set(data.componentes.map(c=>c.componente))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-    const points=data.componentes.map(c=>{
-      const value=Number(c.media_itens);
-      return {
-        value:[components.indexOf(c.componente),series.indexOf(c.serie),value],
-        meta:{itens:c.itens,componente:c.componente,serie:c.serie},
-        label:{color:(value<38||value>=62)?'#ffffff':'#17324d'}
-      };
-    });
+    const points=data.componentes.map(c=>[components.indexOf(c.componente),series.indexOf(c.serie),c.media_itens,c.itens,c.componente,c.serie]);
     chart('chartHeatmap', {
       ...common,
       grid:{left:86,right:42,top:38,bottom:130},
-      tooltip:{
-        confine:true,
-        renderMode:'html',
-        extraCssText:'max-width:min(420px, calc(100vw - 48px));white-space:normal;overflow-wrap:anywhere;line-height:1.45;',
-        formatter:p=>`<strong>${esc(p.data.meta.serie)}</strong><br>${esc(p.data.meta.componente)}<br>Média dos itens: <strong>${pct(p.value[2])}</strong><br>Itens: ${p.data.meta.itens}`
-      },
-      xAxis:{type:'category',data:components.map(shortComponent),axisLabel:{rotate:42,fontSize:9,interval:0,width:105,overflow:'truncate'},axisTick:{show:false},splitArea:{show:true,areaStyle:{color:['#f8fafc','#f1f5f9']}}},
-      yAxis:{type:'category',data:series,axisTick:{show:false},splitArea:{show:true,areaStyle:{color:['#f8fafc','#f1f5f9']}}},
-      visualMap:{
-        type:'continuous',
-        seriesIndex:0,
-        dimension:2,
-        min:20,
-        max:80,
-        calculable:true,
-        orient:'horizontal',
-        left:'center',
-        bottom:8,
-        itemWidth:250,
-        itemHeight:16,
-        precision:0,
-        text:['Maior','Menor'],
-        textGap:10,
-        inRange:{color:['#b83e48','#e08a3d','#e8c562','#8abe82','#37a6b4','#1777bc']}
-      },
+      tooltip:{formatter:p=>`<strong>${esc(p.data[5])}</strong><br>${esc(p.data[4])}<br>Média dos itens: <strong>${pct(p.data[2])}</strong><br>Itens: ${p.data[3]}`},
+      xAxis:{type:'category',data:components.map(shortComponent),axisLabel:{rotate:42,fontSize:9,interval:0,width:105,overflow:'truncate'},axisTick:{show:false},splitArea:{show:true}},
+      yAxis:{type:'category',data:series,axisTick:{show:false},splitArea:{show:true}},
+      visualMap:{min:20,max:80,calculable:true,orient:'horizontal',left:'center',bottom:8,itemWidth:20,itemHeight:250,text:['Maior','Menor'],inRange:{color:['#b83e48','#e08a3d','#e8c562','#8abe82','#37a6b4','#1777bc']}},
       dataZoom:[{type:'inside',xAxisIndex:0,start:0,end:62},{type:'slider',xAxisIndex:0,bottom:62,height:12,start:0,end:62,showDetail:false}],
-      series:[{
-        type:'heatmap',
-        data:points,
-        progressive:0,
-        itemStyle:{borderColor:'#ffffff',borderWidth:2},
-        label:{show:true,formatter:p=>Number(p.value[2]).toFixed(0),fontSize:9,fontWeight:700},
-        emphasis:{itemStyle:{shadowBlur:12,shadowColor:'rgba(0,0,0,.28)',borderColor:'#0b2748',borderWidth:2}}
-      }]
+      series:[{type:'heatmap',data:points,label:{show:true,formatter:p=>Number(p.data[2]).toFixed(0),fontSize:9,color:'#fff'},emphasis:{itemStyle:{shadowBlur:10,shadowColor:'rgba(0,0,0,.25)'}}}]
     });
   }
 
@@ -228,15 +189,7 @@
     chart('chartDescriptorPriority', {
       ...common,
       grid:{left:72,right:52,top:34,bottom:28},
-      tooltip:{
-        trigger:'axis',
-        axisPointer:{type:'shadow'},
-        confine:true,
-        renderMode:'html',
-        enterable:true,
-        extraCssText:'max-width:min(520px, calc(100vw - 48px));white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.5;',
-        formatter:p=>{const d=values[p[0].dataIndex];return `<strong>${esc(d.codigo||'Sem código')}</strong> · ${esc(d.componente)}<br><span style="display:block;margin-top:5px">${esc(d.texto)}</span><span style="display:block;margin-top:7px">Média: <strong>${pct(d.media_itens)}</strong><br>Itens: ${d.itens}<br>${esc(d.evidencia)}</span>`;}
-      },
+      tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>{const d=values[p[0].dataIndex];return `<strong>${esc(d.codigo||'Sem código')}</strong> · ${esc(d.componente)}<br>${esc(d.texto)}<br>Média: <strong>${pct(d.media_itens)}</strong><br>Itens: ${d.itens}<br>${esc(d.evidencia)}`;}},
       xAxis:{type:'value',min:0,max:100,axisLabel:{formatter:'{value}%'},splitLine:{lineStyle:{color:COLORS.grid}}},
       yAxis:{type:'category',data:values.map(d=>d.codigo||'—'),axisTick:{show:false}},
       series:[{type:'bar',barWidth:17,data:values.map(d=>({value:d.media_itens,itemStyle:{color:d.prioridade_analitica.includes('Crítica')?COLORS.red:d.prioridade_analitica.includes('Alta')?COLORS.amber:COLORS.blue,borderRadius:[0,6,6,0]}})),label:{show:true,position:'right',formatter:p=>pct(p.value),fontSize:10,fontWeight:800}}]
@@ -255,95 +208,12 @@
     });
   }
 
-
-  function comparisonOverall(data) {
-    const r=data.resumo;
-    chart('chartComparisonOverall', {
-      ...common,
-      legend:{top:2,data:['Vicente Rijo','Escola de referência'],textStyle:{fontSize:10}},
-      grid:{left:58,right:30,top:55,bottom:42},
-      tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:pct},
-      xAxis:{type:'category',data:['Média simples','Mediana'],axisTick:{show:false}},
-      yAxis:{type:'value',min:0,max:100,axisLabel:{formatter:'{value}%'},splitLine:{lineStyle:{color:COLORS.grid}}},
-      series:[
-        {name:'Vicente Rijo',type:'bar',barWidth:30,data:[r.vicente.media,r.vicente.mediana],itemStyle:{color:COLORS.blue,borderRadius:[7,7,0,0]},label:{show:true,position:'top',formatter:p=>pct(p.value),fontWeight:800,fontSize:10}},
-        {name:'Escola de referência',type:'bar',barWidth:30,data:[r.referencia.media,r.referencia.mediana],itemStyle:{color:COLORS.cyan,borderRadius:[7,7,0,0]},label:{show:true,position:'top',formatter:p=>pct(p.value),fontWeight:800,fontSize:10}}
-      ]
-    });
-  }
-
-  function comparisonSeries(data) {
-    const rows=[...data.series].sort((a,b)=>a.serie_ordem-b.serie_ordem);
-    chart('chartComparisonSeries', {
-      ...common,
-      legend:{top:2,data:['Vicente Rijo','Escola de referência'],textStyle:{fontSize:10}},
-      grid:{left:52,right:28,top:55,bottom:46},
-      tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:pct},
-      xAxis:{type:'category',data:rows.map(r=>r.serie),axisTick:{show:false},axisLabel:{interval:0}},
-      yAxis:{type:'value',min:20,max:90,axisLabel:{formatter:'{value}%'},splitLine:{lineStyle:{color:COLORS.grid}}},
-      series:[
-        {name:'Vicente Rijo',type:'bar',barWidth:18,data:rows.map(r=>r.vicente.media),itemStyle:{color:COLORS.blue,borderRadius:[5,5,0,0]}},
-        {name:'Escola de referência',type:'bar',barWidth:18,data:rows.map(r=>r.referencia.media),itemStyle:{color:COLORS.cyan,borderRadius:[5,5,0,0]}}
-      ]
-    });
-  }
-
-  function comparisonParticipation(data) {
-    const rows=[...data.series].sort((a,b)=>a.serie_ordem-b.serie_ordem);
-    chart('chartComparisonParticipation', {
-      ...common,
-      legend:{top:2,data:['Vicente Rijo','Escola de referência'],textStyle:{fontSize:10}},
-      grid:{left:52,right:28,top:55,bottom:46},
-      tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:pct},
-      xAxis:{type:'category',data:rows.map(r=>r.serie),axisTick:{show:false},axisLabel:{interval:0}},
-      yAxis:{type:'value',min:85,max:100,axisLabel:{formatter:'{value}%'},splitLine:{lineStyle:{color:COLORS.grid}}},
-      series:[
-        {name:'Vicente Rijo',type:'bar',barWidth:18,data:rows.map(r=>r.vicente.participacao),itemStyle:{color:COLORS.blue,borderRadius:[5,5,0,0]}},
-        {name:'Escola de referência',type:'bar',barWidth:18,data:rows.map(r=>r.referencia.participacao),itemStyle:{color:COLORS.cyan,borderRadius:[5,5,0,0]}}
-      ]
-    });
-  }
-
-  function comparisonCommonItems(data) {
-    const rows=[...data.itens_comuns_por_serie].sort((a,b)=>a.serie_ordem-b.serie_ordem);
-    chart('chartCommonItemsSeries', {
-      ...common,
-      legend:{top:2,data:['Vicente Rijo','Escola de referência'],textStyle:{fontSize:10}},
-      grid:{left:54,right:30,top:56,bottom:48},
-      tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>{const row=rows[p[0].dataIndex];return `<strong>${esc(row.serie)}</strong><br>Itens idênticos: ${row.itens}<br>Vicente Rijo: <strong>${pct(row.vicente)}</strong><br>Referência: <strong>${pct(row.referencia)}</strong><br>Gap: <strong>${pp(row.gap)}</strong>`;}},
-      xAxis:{type:'category',data:rows.map(r=>r.serie),axisTick:{show:false},axisLabel:{interval:0}},
-      yAxis:{type:'value',min:20,max:100,axisLabel:{formatter:'{value}%'},splitLine:{lineStyle:{color:COLORS.grid}}},
-      series:[
-        {name:'Vicente Rijo',type:'bar',barWidth:22,data:rows.map(r=>r.vicente),itemStyle:{color:COLORS.blue,borderRadius:[6,6,0,0]}},
-        {name:'Escola de referência',type:'bar',barWidth:22,data:rows.map(r=>r.referencia),itemStyle:{color:COLORS.cyan,borderRadius:[6,6,0,0]}}
-      ]
-    });
-  }
-
-  function comparisonComponents(data, seriesOrder) {
-    const rows=data.componentes_comuns
-      .filter(r=>String(r.serie_ordem)===String(seriesOrder))
-      .sort((a,b)=>a.gap-b.gap);
-    const min=Math.min(-5,...rows.map(r=>r.gap))-5;
-    const max=Math.max(5,...rows.map(r=>r.gap))+5;
-    chart('chartComponentGap', {
-      ...common,
-      grid:{left:210,right:68,top:36,bottom:34},
-      tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>{const row=rows[p[0].dataIndex];return `<strong>${esc(row.componente)}</strong><br>Itens idênticos: ${row.itens}<br>Vicente Rijo: <strong>${pct(row.vicente)}</strong><br>Referência: <strong>${pct(row.referencia)}</strong><br>Gap VR − referência: <strong>${pp(row.gap)}</strong>`;}},
-      xAxis:{type:'value',min,max,axisLabel:{formatter:'{value} p.p.'},splitLine:{lineStyle:{color:COLORS.grid}}},
-      yAxis:{type:'category',data:rows.map(r=>shortComponent(r.componente)),axisTick:{show:false},axisLabel:{width:195,overflow:'truncate',fontSize:10}},
-      series:[{type:'bar',barWidth:18,data:rows.map(r=>({value:r.gap,itemStyle:{color:r.gap>=0?COLORS.green:COLORS.red,borderRadius:r.gap>=0?[0,6,6,0]:[6,0,0,6]}})),label:{show:true,position:'insideLeft',formatter:p=>`${p.value>0?'+':''}${Number(p.value).toFixed(2).replace('.',',')} p.p.`,fontSize:9,fontWeight:800,color:'#fff'},markLine:{silent:true,symbol:'none',lineStyle:{color:COLORS.navy},label:{show:false},data:[{xAxis:0}]}}]
-    });
-  }
-
   function resizeAll() { instances.forEach(instance => instance.resize()); }
   function resizeVisible() { instances.forEach((instance,id)=>{const el=document.getElementById(id);if(el&&el.offsetParent!==null)instance.resize();}); }
 
   global.OBSCharts = {
     COLORS, benchmark, participationSeries, participationClasses, participationScatter,
     histogram, performanceSeries, boxplotSeries, heatmap, componentRanking,
-    descriptorPriority, priorityMatrix, comparisonOverall, comparisonSeries,
-    comparisonParticipation, comparisonCommonItems, comparisonComponents,
-    resizeAll, resizeVisible
+    descriptorPriority, priorityMatrix, resizeAll, resizeVisible
   };
 })(window);

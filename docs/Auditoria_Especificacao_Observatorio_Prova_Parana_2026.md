@@ -42,7 +42,7 @@ As duas planilhas são estruturalmente consistentes e suficientes para construir
 
 - 858 linhas e 25 turmas.
 - 858 CGMs únicos; nenhuma linha duplicada.
-- 857 nomes únicos; há duas pessoas distintas com o mesmo nome, identificadas por CGMs e turmas diferentes na base restrita.
+- 857 nomes únicos; há duas pessoas distintas chamadas **MARIA EDUARDA DOS SANTOS**, com CGMs e turmas diferentes.
 - 802 presenças possuem resultado; os 56 ausentes são exatamente os 56 registros sem resultado.
 - A coluna `percAcertosGeral` contém 48,56 em todas as linhas e não deve ser usada como média da escola.
 - As colunas `notas`, `codNre` e `descNre` estão integralmente vazias e devem ser removidas do conjunto preparado para o frontend.
