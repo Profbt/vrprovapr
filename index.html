@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a31">
+  <meta name="description" content="Observatório Prova Paraná 2026 do Colégio Estadual Vicente Rijo.">
+  <title>Observatório Prova Paraná 2026 | Vicente Rijo</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Ir para o conteúdo</a>
+
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">VR</div>
+        <div>
+          <strong>Observatório</strong>
+          <span>Prova Paraná 2026</span>
+        </div>
+      </div>
+
+      <div class="edition-chip">1ª edição · dados consolidados</div>
+
+      <nav class="nav-list" id="mainNav">
+        <button class="nav-item is-active" data-view="overview" type="button">
+          <span class="nav-icon">01</span><span>Visão geral</span>
+        </button>
+        <button class="nav-item" data-view="participation" type="button">
+          <span class="nav-icon">02</span><span>Participação</span>
+        </button>
+        <button class="nav-item" data-view="performance" type="button">
+          <span class="nav-icon">03</span><span>Radiografia</span>
+        </button>
+        <button class="nav-item" data-view="classes" type="button">
+          <span class="nav-icon">04</span><span>Séries e turmas</span>
+        </button>
+        <button class="nav-item" data-view="learning" type="button">
+          <span class="nav-icon">05</span><span>Mapa de aprendizagem</span>
+        </button>
+        <button class="nav-item" data-view="descriptors" type="button">
+          <span class="nav-icon">06</span><span>Descritores</span>
+        </button>
+        <button class="nav-item" data-view="priorities" type="button">
+          <span class="nav-icon">07</span><span>Prioridades</span>
+        </button>
+        <button class="nav-item" data-view="methodology" type="button">
+          <span class="nav-icon">08</span><span>Metodologia</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-note">
+          <span class="status-dot"></span>
+          Pacote público sem nomes e CGMs
+        </div>
+        <a href="docs/Auditoria_Especificacao_Observatorio_Prova_Parana_2026.md" download>Baixar auditoria</a>
+        <a href="data/observatorio-publico.json" download>Baixar dados agregados</a>
+      </div>
+    </aside>
+
+    <main class="main" id="main-content">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Abrir menu">☰</button>
+        <div class="topbar-title">
+          <span class="eyebrow">Colégio Estadual Vicente Rijo</span>
+          <h1 id="pageTitle">Visão geral</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="button button-ghost" id="printButton" type="button">Imprimir</button>
+          <button class="button button-primary" id="presentationButton" type="button">Modo apresentação</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="data-warning is-hidden" id="chartWarning" role="status">
+          Os gráficos não puderam carregar. Verifique a conexão com a internet. As tabelas e interpretações permanecem disponíveis.
+        </div>
+
+        <section class="view is-active" id="view-overview" data-title="Visão geral">
+          <div class="hero-panel">
+            <div class="hero-copy">
+              <span class="hero-kicker">Observatório Prova Paraná</span>
+              <h2>Evidências para transformar aprendizagem</h2>
+              <p>Uma leitura institucional da participação, do desempenho e das habilidades avaliadas na 1ª edição de 2026.</p>
+              <div class="hero-tags">
+                <span>25 turmas</span><span>7 séries</span><span>544 itens</span><span>24 componentes</span>
+              </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <div class="orb orb-a"></div><div class="orb orb-b"></div>
+              <div class="signal-card"><strong>93,47%</strong><span>participação</span></div>
+              <div class="signal-card signal-card-secondary"><strong>46,58%</strong><span>resultado oficial</span></div>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="overviewKpis"></div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-header">
+                <div><span class="panel-kicker">Contexto externo</span><h3>Escola × NRE × Rede Estadual</h3></div>
+                <span class="badge badge-official">Indicadores oficiais</span>
+              </div>
+              <div class="chart chart-md" id="chartBenchmark" role="img" aria-label="Comparação global entre escola, NRE e Rede Estadual"></div>
+              <p class="chart-caption">A comparação externa está disponível apenas no resultado global.</p>
+            </article>
+
+            <article class="panel narrative-panel" id="executiveNarrative">
+              <div class="panel-header">
+                <div><span class="panel-kicker">Leitura executiva</span><h3>O que os dados já sinalizam</h3></div>
+              </div>
+              <div class="narrative-list" id="overviewNarratives"></div>
+            </article>
+          </div>
+
+          <article class="panel insight-strip">
+            <div class="insight-icon">!</div>
+            <div>
+              <strong>Regra de leitura</strong>
+              <p>Resultados de turma sempre devem ser interpretados junto com a participação. Resultados por componente e descritor são médias simples dos itens, não níveis oficiais de proficiência.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-participation" data-title="Participação">
+          <div class="section-heading">
+            <div><span class="eyebrow">Pergunta orientadora</span><h2>Conseguimos avaliar uma parcela representativa dos estudantes?</h2></div>
+            <div class="metric-pill"><strong>56</strong><span>ausentes</span></div>
+          </div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-header"><div><span class="panel-kicker">Por série</span><h3>Taxa de participação</h3></div></div>
+              <div class="chart chart-lg" id="chartParticipationSeries"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-header"><div><span class="panel-kicker">Por turma</span><h3>Participação nas 25 turmas</h3></div></div>
+              <div class="chart chart-lg" id="chartParticipationClasses"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div><span class="panel-kicker">Leitura combinada</span><h3>Participação × desempenho</h3></div>
+              <span class="badge">Cada bolha representa uma turma</span>
+            </div>
+            <div class="chart chart-xl" id="chartParticipationScatter"></div>
+            <div class="quadrant-legend">
+              <span><i class="q q1"></i>Alta participação + alto desempenho</span>
+              <span><i class="q q2"></i>Baixa participação + alto desempenho</span>
+              <span><i class="q q3"></i>Alta participação + baixo desempenho</span>
+              <span><i class="q q4"></i>Baixa participação + baixo desempenho</span>
+            </div>
+          </article>
+
+          <div class="grid grid-3" id="participationInsights"></div>
+        </section>
+
+        <section class="view" id="view-performance" data-title="Radiografia do desempenho">
+          <div class="section-heading">
+            <div><span class="eyebrow">Pergunta orientadora</span><h2>O que está escondido atrás da média de 46,58%?</h2></div>
+            <label class="control compact-control">Distribuição
+              <select id="histogramSeriesSelect"><option value="all">Escola inteira</option></select>
+            </label>
+          </div>
+
+          <div class="kpi-grid kpi-grid-compact" id="performanceKpis"></div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-header"><div><span class="panel-kicker">Distribuição</span><h3>Faixas de resultado</h3></div></div>
+              <div class="chart chart-lg" id="chartHistogram"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-header"><div><span class="panel-kicker">Síntese por série</span><h3>Média e mediana</h3></div></div>
+              <div class="chart chart-lg" id="chartPerformanceSeries"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header"><div><span class="panel-kicker">Dispersão</span><h3>Boxplot por série</h3></div><span class="badge">mínimo · Q1 · mediana · Q3 · máximo</span></div>
+            <div class="chart chart-xl" id="chartBoxplotSeries"></div>
+          </article>
+
+          <div class="grid grid-3" id="performanceInsights"></div>
+        </section>
+
+        <section class="view" id="view-classes" data-title="Séries e turmas">
+          <div class="section-heading">
+            <div><span class="eyebrow">Comparação justa</span><h2>Turmas são comparadas prioritariamente dentro da mesma série</h2></div>
+            <div class="filter-row">
+              <label class="control">Série<select id="classesSeriesSelect"></select></label>
+              <label class="control">Ordenar<select id="classesSortSelect"><option value="media-desc">Maior média</option><option value="media-asc">Menor média</option><option value="participacao-desc">Maior participação</option><option value="participacao-asc">Menor participação</option><option value="iqr-desc">Maior dispersão</option></select></label>
+            </div>
+          </div>
+
+          <div class="grid grid-4" id="seriesProfile"></div>
+
+          <article class="panel">
+            <div class="panel-header"><div><span class="panel-kicker">Ficha comparativa</span><h3 id="classesTableTitle">Turmas</h3></div><span class="badge badge-calculated">Métricas calculadas</span></div>
+            <div class="table-wrap">
+              <table class="data-table" id="classesTable">
+                <thead><tr><th>Turma</th><th>Participação</th><th>Média</th><th>Mediana</th><th>IQR</th><th>&lt;30%</th><th>≥70%</th><th>Leitura</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel" id="classDistributionPanel">
+            <div class="panel-header"><div><span class="panel-kicker">Composição das turmas</span><h3>Estudantes por faixa de desempenho</h3></div></div>
+            <div class="class-band-grid" id="classBandGrid"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-learning" data-title="Mapa de aprendizagem">
+          <div class="section-heading">
+            <div><span class="eyebrow">Diagnóstico curricular</span><h2>Em quais componentes cada série apresenta maiores desafios?</h2></div>
+            <label class="control">Série para detalhamento<select id="learningSeriesSelect"></select></label>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header"><div><span class="panel-kicker">Visão panorâmica</span><h3>Heatmap Série × Componente</h3></div><span class="badge badge-calculated">Média simples dos itens</span></div>
+            <div class="chart chart-xxl" id="chartHeatmap"></div>
+            <p class="chart-caption">A ausência de uma célula indica que o componente não foi avaliado naquela série.</p>
+          </article>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-header"><div><span class="panel-kicker">Ranking interno</span><h3 id="componentRankingTitle">Componentes</h3></div></div>
+              <div class="chart chart-xl" id="chartComponentRanking"></div>
+            </article>
+            <article class="panel" id="componentNarrativePanel">
+              <div class="panel-header"><div><span class="panel-kicker">Interpretação</span><h3>Leitura da série selecionada</h3></div></div>
+              <div class="narrative-list" id="componentNarratives"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-descriptors" data-title="Descritores e habilidades">
+          <div class="section-heading">
+            <div><span class="eyebrow">Do componente à habilidade</span><h2>Quais descritores apresentam evidências mais consistentes de dificuldade?</h2></div>
+          </div>
+
+          <div class="filter-panel">
+            <label class="control">Série<select id="descriptorSeriesSelect"></select></label>
+            <label class="control">Componente<select id="descriptorComponentSelect"></select></label>
+            <label class="control">Prioridade<select id="descriptorPrioritySelect"><option value="all">Todas</option><option>Crítica recorrente</option><option>Alta recorrente</option><option>Alerta pontual</option><option>Atenção</option><option>Monitoramento</option><option>Desempenho relativo favorável</option></select></label>
+            <label class="control">Robustez<select id="descriptorEvidenceSelect"><option value="all">Todas</option><option value="1">1 item</option><option value="2">2 itens</option><option value="3">3 itens</option></select></label>
+            <label class="control control-grow">Buscar<input id="descriptorSearchInput" type="search" placeholder="Código, descritor ou conteúdo"></label>
+          </div>
+
+          <div class="grid grid-2">
+            <article class="panel">
+              <div class="panel-header"><div><span class="panel-kicker">Menores resultados</span><h3>Descritores para análise prioritária</h3></div></div>
+              <div class="chart chart-xl" id="chartDescriptorPriority"></div>
+            </article>
+            <article class="panel descriptor-summary" id="descriptorSummary"></article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header"><div><span class="panel-kicker">Tabela analítica</span><h3>Descritores filtrados</h3></div><span class="result-count" id="descriptorResultCount"></span></div>
+            <div class="table-wrap">
+              <table class="data-table descriptor-table" id="descriptorTable">
+                <thead><tr><th>Série</th><th>Componente</th><th>Código</th><th>Descritor</th><th>Itens</th><th>Média</th><th>Faixa</th><th>Evidência</th><th>Prioridade</th><th>Material</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-priorities" data-title="Prioridades pedagógicas">
+          <div class="section-heading">
+            <div><span class="eyebrow">Do dado à ação</span><h2>Onde devemos agir primeiro?</h2></div>
+            <span class="badge badge-warning">Classificação interna do dashboard</span>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header"><div><span class="panel-kicker">Matriz de prioridade</span><h3>Desempenho × recorrência dos descritores</h3></div></div>
+            <div class="chart chart-xl" id="chartPriorityMatrix"></div>
+          </article>
+
+          <div class="action-grid" id="actionPlanGrid"></div>
+
+          <article class="panel action-method">
+            <div><span class="panel-kicker">Ciclo recomendado</span><h3>Evidência → Intervenção → Verificação</h3></div>
+            <div class="cycle">
+              <div><span>1</span><strong>Selecionar</strong><p>Prioridades com baixa média e recorrência em mais de um item.</p></div>
+              <div><span>2</span><strong>Planejar</strong><p>Retomadas curtas, atividades graduadas e discussão das estratégias de resposta.</p></div>
+              <div><span>3</span><strong>Verificar</strong><p>Aplicar itens equivalentes e observar mudança na distribuição da turma.</p></div>
+              <div><span>4</span><strong>Acompanhar</strong><p>Comparar com a próxima edição e registrar as ações realizadas.</p></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-methodology" data-title="Metodologia e limitações">
+          <div class="section-heading">
+            <div><span class="eyebrow">Transparência analítica</span><h2>O que os dados permitem afirmar — e o que não permitem</h2></div>
+          </div>
+
+          <div class="grid grid-2">
+            <article class="panel method-card method-ok">
+              <div class="method-icon">✓</div><h3>Análises permitidas</h3>
+              <ul><li>Participação por escola, série e turma.</li><li>Resultado geral e distribuição por série e turma.</li><li>Comparação de turmas dentro da mesma série.</li><li>Componente, descritor e item por série.</li><li>Médias, medianas, quartis e dispersão.</li></ul>
+            </article>
+            <article class="panel method-card method-no">
+              <div class="method-icon">×</div><h3>Análises não disponíveis</h3>
+              <ul><li>Descritor por estudante.</li><li>Descritor por turma.</li><li>NRE ou Rede Estadual por componente.</li><li>Conclusões causais sobre participação e desempenho.</li><li>Proficiência oficial a partir das médias simples dos itens.</li></ul>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header"><div><span class="panel-kicker">Dicionário de indicadores</span><h3>Como interpretar cada métrica</h3></div></div>
+            <div class="method-grid">
+              <div><strong>Resultado oficial da escola</strong><p>46,58%, conforme painel da Prova Paraná.</p></div>
+              <div><strong>Média calculada</strong><p>Média aritmética dos percentuais dos 802 estudantes presentes.</p></div>
+              <div><strong>IQR</strong><p>Intervalo entre o primeiro e o terceiro quartil; indica heterogeneidade.</p></div>
+              <div><strong>Média dos itens</strong><p>Média simples dos percentuais dos itens de um componente ou descritor.</p></div>
+              <div><strong>Evidência limitada</strong><p>Descritor representado por apenas um item.</p></div>
+              <div><strong>Prioridade recorrente</strong><p>Baixo desempenho confirmado por dois ou mais itens.</p></div>
+            </div>
+          </article>
+
+          <article class="panel source-panel">
+            <h3>Fontes utilizadas</h3>
+            <p><code>Relatorio_Notas_Alunos_41033396-23-07-2026.xlsx</code></p>
+            <p><code>Descritores_Escola_41033396-23-07-2026.xlsx</code></p>
+            <p class="muted">Dados preparados em 24/07/2026. Pacote público sem identificação individual.</p>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="presentation-controls" id="presentationControls" aria-label="Controles da apresentação">
+    <button id="previousViewButton" type="button" aria-label="Seção anterior">←</button>
+    <span id="presentationCounter">1 / 8</span>
+    <button id="nextViewButton" type="button" aria-label="Próxima seção">→</button>
+    <button id="exitPresentationButton" type="button">Sair</button>
+  </div>
+
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <script src="data/observatorio-publico.js"></script>
+  <script src="js/loader.js"></script>
+</body>
+</html>
