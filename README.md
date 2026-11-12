@@ -6,6 +6,8 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 ![ECharts](https://img.shields.io/badge/Apache_ECharts-Visualization-AA344D?style=flat-square)
 
+![Paraná Assessment Observatory public dashboard preview](docs/preview.png)
+
 **English** | [Português](#português)
 
 ## Overview
